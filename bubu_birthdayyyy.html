@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday Bubu!</title>
+  <style>
+    html, body {margin:0;padding:0;width:100vw;height:100vh;font-family:'Segoe UI',sans-serif;background:#fff6f8;overflow:hidden;}
+    .slide {display:none;position:absolute;width:100vw;height:100vh;top:0;left:0;align-items:center;justify-content:center;flex-direction:column;}
+    .active {display:flex;z-index:2;}
+    #heartsCanvas {position:absolute;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9;}
+    .msg {background:rgba(255,72,72,.2);color:#fff;font-size:2em;border-radius:15px;padding:2em 1em;box-shadow:0 2px 22px #f4a3ae;text-align:center;text-shadow:0 1px 7px #ea2e50;}
+    /* Cake Styles */
+    .cakeArea {position:relative;width:260px;height:270px;margin-bottom:1em;}
+    .cake-base {position:absolute;bottom:16px;left:20px;width:220px;height:65px;background:#ffd8e3;border-radius:0 0 110px 110px/0 0 55px 55px;box-shadow:0 7px 32px #ffc7e6;}
+    .cake-mid {position:absolute;bottom:81px;left:27px;width:206px;height:54px;background:#fff2fa;border-radius:105px 105px 0 0/50px 50px 0 0;box-shadow:0 -2px 14px #fffdf7;}
+    .cake-top {position:absolute;bottom:135px;left:41px;width:178px;height:33px;background:#f563a9;border-radius:80px 80px 0 0/34px 34px 0 0;box-shadow:0 -2px 14px #f35fae;}
+    .cake-face {position:absolute;bottom:43px;left:98px;width:60px;height:28px;}
+    .cake-smile {position:absolute;bottom:20px;left:114px;width:32px;height:9px;border-radius:0 0 33px 33px/0 0 10px 10px;background:#e16c98;}
+    .cake-eye {position:absolute;bottom:30px;width:7px;height:7px;border-radius:50%;background:#c04776;}
+    .cake-eye.left{left:116px;}
+    .cake-eye.right{left:139px;}
+    .cake-blush{position:absolute;bottom:34px;width:10px;height:6px;border-radius:50%;background:#fedbe8;opacity:.9;}
+    .cake-blush.left{left:107px;}
+    .cake-blush.right{left:141px;}
+    .cake-piece {position:absolute;width:80px;height:65px;background:#ffd8e3;border-radius:0 0 40px 40px/0 0 35px 35px;left:160px;bottom:16px;z-index:9;box-shadow:0 9px 20px #ffc7e6;transition:transform 1.2s cubic-bezier(.84,.19,.31,1.18);display:none;}
+    .piece-slide {display:block;transform:translateX(72px);}
+    /* Candles */
+    .candle {position:absolute;width:12px;height:50px;background:#fffcee;border-radius:5px;top:-38px;left:0;z-index:12;display:flex;}
+    .candle1 {left:75px;}
+    .candle2 {left:112px;}
+    .candle3 {left:149px;}
+    .wick {position:absolute;top:2px;left:50%;transform:translateX(-50%);width:2px;height:14px;background:#a56d45;border-radius:4px;}
+    .flame, .animFlame {position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:14px;height:21px;border-radius:60% 70% 90% 70%;background:radial-gradient(circle at 7px 13px,#fffedd 70%,#ffd42a 90%,#ff8c40 99%);box-shadow:0 0 19px #ffd270;animation:flameFlicker 1.15s infinite;filter:blur(.6px);z-index:20;opacity:1;transition:opacity .3s;}
+    @keyframes flameFlicker {
+      0% {transform:translateX(-50%) scale(1.09);}
+      30% {transform:translateX(-50%) scale(1.17) rotate(-3deg);}
+      55% {transform:translateX(-50%) scale(.98) rotate(2deg);}
+      85% {transform:translateX(-50%) scale(1.05) rotate(-1deg);}
+      100% {transform:translateX(-50%) scale(1.09);}
+    }
+    .flame-blow {animation:fadeFlame .69s linear forwards;}
+    @keyframes fadeFlame {0%{opacity:1;}85%{opacity:.15;}100%{opacity:0;}}
+    /* Knife */
+    .knife {position:absolute;width:70px;height:11px;background:linear-gradient(90deg,#bfc9c9 65%,#c95d82 100%);top:185px;left:192px;border-radius:7px;z-index:24;box-shadow:2px 2px 10px #c1a2af;display:none;transition:left .42s cubic-bezier(.84,.19,.31,1.18),top .3s,transform .2s;animation:none;}
+    .knife-blade {position:absolute;left:50px;top:3px;width:17px;height:4px;background:#faf9fa;border-radius:3px;}
+    .knife-move {display:block;animation:knifeCut .96s cubic-bezier(.42,.01,.39,1.1) 1 forwards;}
+    @keyframes knifeCut {
+      0% {left:192px;top:185px;}
+      65% {left:100px;top:115px;transform:rotate(-24deg);}
+      100% {left:235px;top:200px;transform:rotate(17deg);}
+    }
+    .btn {background:#c42545;color:#fff;border:none;border-radius:7px;font-size:1em;margin-top:2em;padding:0.8em 2em;cursor:pointer;box-shadow:0 2px 15px #ff9090;}
+    .btn:hover{background:#d54060;}
+    .msg-secondary {background:rgba(255,232,236,0.34);color:#ac3f61;font-size:1em;box-shadow:0 2px 22px #ffd2df;margin-top:1.1em;}
+    /* Cats Game */
+    .cats-game-bg {width:100vw;height:100vh;position:absolute;top:0;left:0;background:linear-gradient(120deg,#ffdbdb 60%,#fff9f9);z-index:0;}
+    #catsArea {position:absolute;left:0;top:0;width:100vw;height:100vh;overflow:hidden;z-index:3;}
+    .cat {position:absolute;width:60px;height:60px;background-image:url('https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f431.png');background-size:cover;cursor:pointer;transition:transform .19s;}
+    .cat:active{transform:scale(.87) rotate(-7deg);}
+    .cat.caught {opacity:.57;pointer-events:none;filter:grayscale(85%) blur(.7px);}
+    .game-msg {font-size:1.2em;color:#b42057;margin-top:2em;max-width:400px;text-shadow:0 1px 12px #fff5fa, 0 .5px 8px #ad0059;background:rgba(255,210,230,.43);border-radius:13px;padding:1em 1.3em;font-weight:510;}
+    .cats-caught {font-size:1em;margin-top:.7em;color:#d83347;letter-spacing:2px;font-weight:570;}
+    .final-msg {color:#fa3759;font-size:1.05em;text-align:center;margin-top:2em;background:rgba(255,220,225,0.32);padding:1.27em 1.3em;border-radius:16px;box-shadow:0 2px 16px #ffd2e1;line-height:1.5;}
+    .final-msg span {font-size:1.3em;display:block;color:#c81c36;margin-bottom:.12em;text-shadow:0 2px 10px #ff82a1;font-weight:600;}
+    .final-msg .smol {font-size:.98em;color:#bc226a;font-weight:500;margin-top:1.0em;display:block;}
+    .final-msg .gift {font-size:1em;color:#c91352;}
+    @media (max-width:480px) {.msg,.final-msg {font-size:.95em;padding:.7em;} .cakeArea {transform:scale(.87);} .game-msg {font-size:.97em;}}
+  </style>
+</head>
+<body>
+  <canvas id="heartsCanvas"></canvas>
+  <div class="slide active" id="slide1">
+    <div class="msg">Happy Birthday <span style="color: #ffd7e7;">Mera Bubu 😘</span><br>Tum duniya ki sabse cutest ho, aaj ka din sirf tumhara!<br>Pyaar aur khushiyan barse har pal! ❤️<br>
+      <span style="font-size:1em;color:#ffe3ec;"><br>Click 'Next' to continue...</span>
+    </div>
+    <button class="btn" onclick="showSlide(2)">Next</button>
+  </div>
+  <div class="slide" id="slide2" style="background:#ffe3ec;">
+    <div class="cakeArea">
+      <div class="cake-base"></div>
+      <div class="cake-mid"></div>
+      <div class="cake-top"></div>
+      <div class="cake-face"></div>
+      <div class="cake-smile"></div>
+      <div class="cake-eye left"></div>
+      <div class="cake-eye right"></div>
+      <div class="cake-blush left"></div>
+      <div class="cake-blush right"></div>
+      <div class="candle candle1"><div class="wick"></div><div class="flame" id="flameA1"></div></div>
+      <div class="candle candle2"><div class="wick"></div><div class="flame" id="flameA2"></div></div>
+      <div class="candle candle3"><div class="wick"></div><div class="flame" id="flameA3"></div></div>
+    </div>
+    <div class="msg-secondary">It's Cake Cutting Time! 🍰<br>Dekho kitna cute cake... candles hamesha jalti rahe</div>
+    <button class="btn" onclick="showSlide(3)">Next</button>
+  </div>
+  <div class="slide" id="slide3" style="background:#ffe4f0;">
+    <div class="cakeArea" id="cakeAnimArea">
+      <div class="cake-base" id="cakeBase"></div>
+      <div class="cake-mid" id="cakeMid"></div>
+      <div class="cake-top" id="cakeTop"></div>
+      <div class="cake-face"></div>
+      <div class="cake-smile"></div>
+      <div class="cake-eye left"></div>
+      <div class="cake-eye right"></div>
+      <div class="cake-blush left"></div>
+      <div class="cake-blush right"></div>
+      <div class="cake-piece" id="cakePiece"></div>
+      <div class="candle candle1"><div class="wick"></div><div class="animFlame" id="bflame1"></div></div>
+      <div class="candle candle2"><div class="wick"></div><div class="animFlame" id="bflame2"></div></div>
+      <div class="candle candle3"><div class="wick"></div><div class="animFlame" id="bflame3"></div></div>
+      <div class="knife" id="knifeAnim"><div class="knife-blade"></div></div>
+    </div>
+    <div class="msg-secondary">
+      <button class="btn" id="blowBtn">Blow & Cut Cake</button>
+    </div>
+    <button class="btn" style="display:none;" id="nextAfterCut" onclick="showSlide(4)">Next</button>
+  </div>
+  <div class="slide" id="slide4" style="background:#fff1f6;">
+    <div class="cats-game-bg"></div>
+    <div class="game-msg">To open next slide, catch the 5 cats!</div>
+    <div class="cats-caught" id="catsCount">Cats Caught: 0 / 5</div>
+    <div id="catsArea"></div>
+  </div>
+  <div class="slide" id="slide5" style="background:#ffdbdf;">
+    <div class="final-msg">
+      <span>Mere Pyare Se Bubu Ke Liye</span>
+      <b>Happy Birthday mere sabse pyaare Bubu! 🥰</b><br>
+      <span class="smol">
+      Tum meri zindagi ki sabse khoobsurat cheez ho. 🌸<br>
+      Har din tumhare saath ek nayi khushi laata hai. 🌞<br>
+      Tumhare bina sab adhoora hai, aur tum ho toh sab perfect lagta hai. 💕<br>
+      Mera dil hamesha tumhare liye dhadakta hai, aur meri dua hai ki tum hamesha khush raho. 🌹<br>
+      Yeh saal bhi tumhare liye success, love aur laughter se bhara ho. ✨<br>
+      Har pal tumhare saath jeena meri zindagi ka sabse bada gift hai. 🎁<br>
+      <span class="gift">Mera pyaar hamesha tumhare saath rahega, meri zindagi ke sabse cute Bubu! ❤️</span>
+      </span>
+    </div>
+  </div>
+  <script>
+    function showSlide(num){
+      for(let i=1;i<=5;i++)document.getElementById("slide"+i).classList.remove("active");
+      document.getElementById("slide"+num).classList.add("active");
+      if(num===4)startCatsGame();
+    }
+    // Hearts sprinkle
+    let hCanvas=document.getElementById("heartsCanvas"),ctx=hCanvas.getContext("2d");
+    function resizeHeartsCanvas(){hCanvas.width=window.innerWidth;hCanvas.height=window.innerHeight;}
+    window.addEventListener('resize',resizeHeartsCanvas);resizeHeartsCanvas();
+    let hearts=[];
+    function createHeart(){let x=Math.random()*hCanvas.width,y=-24,size=19+Math.random()*13,speed=2+Math.random()*1.7,rotate=Math.random()*Math.PI*2,rotSpeed=(Math.random()-0.5)*0.04;return{x,y,size,speed,rotate,rotSpeed};}
+    function drawHeart(x,y,size,rotate){
+      ctx.save();ctx.translate(x,y);ctx.rotate(rotate);
+      ctx.beginPath();
+      ctx.moveTo(0,-size/4);
+      ctx.bezierCurveTo(size/2,-size/2,size*1.2,size/3,0,size);
+      ctx.bezierCurveTo(-size*1.2,size/3,-size/2,-size/2,0,-size/4);
+      ctx.closePath();
+      ctx.fillStyle="#db0c41";ctx.shadowColor='#ffb3cb';ctx.shadowBlur=18;ctx.fill();
+      ctx.restore();
+    }
+    function animateHearts(){
+      ctx.clearRect(0,0,hCanvas.width,hCanvas.height);
+      let slideActive=document.querySelector('.slide.active');
+      if(slideActive){
+        if(hearts.length<33)hearts.push(createHeart());
+        for(let i=0;i<hearts.length;i++){
+          let h=hearts[i];
+          h.y+=h.speed;h.rotate+=h.rotSpeed;drawHeart(h.x,h.y,h.size,h.rotate);
+          if(h.y>hCanvas.height+55)hearts.splice(i,1);
+        }
+      }else{hearts=[];}
+      requestAnimationFrame(animateHearts);
+    }
+    animateHearts();
+
+    document.getElementById("blowBtn").onclick=function(){
+      for(let i=1;i<=3;i++)document.getElementById('bflame'+i).classList.add('flame-blow');
+      let knife=document.getElementById('knifeAnim');let piece=document.getElementById('cakePiece');
+      setTimeout(function(){knife.classList.add('knife-move');},750);
+      setTimeout(function(){piece.classList.add('piece-slide');},1300);
+      setTimeout(function(){
+        knife.classList.remove('knife-move');
+        document.getElementById("nextAfterCut").style.display="inline-block";
+      },1950);
+      this.disabled=true;
+    };
+
+    let catsArea=document.getElementById("catsArea");
+    let catsCaught=0,maxCats=5,totalCats=13,catObjs=[];
+    function startCatsGame(){
+      catsArea.innerHTML="";catObjs=[];catsCaught=0;
+      document.getElementById("catsCount").textContent="Cats Caught: 0 / "+maxCats;
+      for(let i=0;i<totalCats;i++){
+        let x=Math.random()*(window.innerWidth-70),y=Math.random()*(window.innerHeight-85);
+        let catElem=document.createElement("div");
+        catElem.className="cat";
+        catElem.style.left=x+"px";catElem.style.top=y+"px";
+        catElem.setAttribute("data-id",i);
+        catElem.onclick=function(){
+          if(!this.classList.contains("caught")&&catsCaught<maxCats){
+            this.classList.add("caught");
+            catsCaught++;
+            document.getElementById("catsCount").textContent="Cats Caught: "+catsCaught+" / "+maxCats;
+            if(catsCaught===maxCats){setTimeout(function(){showSlide(5);},320);}
+          }
+        };
+        catsArea.appendChild(catElem);
+        catObjs.push({elem:catElem,x:x,y:y,dx:Math.random()*1.1+.8,dy:Math.random()*1.07+.7,dirX:Math.random()<.5?1:-1,dirY:Math.random()<.5?1:-1,id:i});
+      }
+      moveCats();
+    }
+    function moveCats(){
+      if(!document.getElementById("slide4").classList.contains("active"))return;
+      for(let c of catObjs){
+        if(c.elem.classList.contains("caught"))continue;
+        c.x+=c.dx*c.dirX;c.y+=c.dy*c.dirY;
+        if(c.x<=17||c.x>=window.innerWidth-68)c.dirX*=-1;
+        if(c.y<=32||c.y>=window.innerHeight-78)c.dirY*=-1;
+        c.elem.style.left=c.x+"px";c.elem.style.top=c.y+"px";
+      }
+      requestAnimationFrame(moveCats);
+    }
+    if(document.getElementById("slide4").classList.contains("active"))startCatsGame();
+  </script>
+</body>
+</html>
